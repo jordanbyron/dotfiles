@@ -1,5 +1,4 @@
 -- LSP Configuration for ruby-lsp
-local lspconfig = require('lspconfig')
 
 -- Function to set up keybindings when LSP attaches
 local on_attach = function(client, bufnr)
@@ -30,10 +29,10 @@ local on_attach = function(client, bufnr)
 end
 
 -- Configure ruby-lsp (Mason now uses global Ruby 3.4.4)
-lspconfig.ruby_lsp.setup({
+vim.lsp.config('ruby_lsp', {
   on_attach = on_attach,
   capabilities = vim.lsp.protocol.make_client_capabilities(),
-  root_dir = lspconfig.util.root_pattern("Gemfile", ".git", ".ruby-version", ".tool-versions"),
+  root_markers = { "Gemfile", ".git", ".ruby-version", ".tool-versions" },
   init_options = {
     formatter = "rubocop", -- Use rubocop for formatting (matches your Neomake setup)
     linters = {}, -- Use empty to avoid conflicts with Neomake
@@ -57,22 +56,65 @@ lspconfig.ruby_lsp.setup({
     },
   },
 })
+vim.lsp.enable('ruby_lsp')
+
+vim.lsp.config('gopls', {
+  on_attach = on_attach,
+  capabilities = vim.lsp.protocol.make_client_capabilities(),
+  settings = {
+    gopls = {
+      staticcheck = true,
+      usePlaceholders = true,
+      analyses = {
+        unusedparams = true,
+      },
+    },
+  },
+})
+vim.lsp.enable('gopls')
+
+local function organize_go_imports_and_format(args)
+  local gopls = vim.lsp.get_clients({ bufnr = args.buf, name = "gopls" })[1]
+  if not gopls then return end
+
+  local params = vim.lsp.util.make_range_params(0, gopls.offset_encoding)
+  params.context = { only = { "source.organizeImports" }, diagnostics = {} }
+  local response = gopls:request_sync("textDocument/codeAction", params, 2000, args.buf)
+  for _, action in ipairs((response and response.result) or {}) do
+    if action.edit then
+      vim.lsp.util.apply_workspace_edit(action.edit, gopls.offset_encoding)
+    end
+  end
+
+  vim.lsp.buf.format({ bufnr = args.buf, id = gopls.id, async = false })
+end
+
+vim.api.nvim_create_autocmd("BufWritePre", {
+  pattern = "*.go",
+  callback = organize_go_imports_and_format,
+})
 
 -- Configure diagnostic display to work nicely with your setup
 vim.diagnostic.config({
   virtual_text = false, -- Don't show inline diagnostics (Neomake handles this)
-  signs = true,
   underline = true,
   update_in_insert = false,
   severity_sort = true,
+  signs = {
+    text = {
+      [vim.diagnostic.severity.ERROR] = "󰅚 ",
+      [vim.diagnostic.severity.WARN] = "󰀪 ",
+      [vim.diagnostic.severity.HINT] = "󰌶 ",
+      [vim.diagnostic.severity.INFO] = " ",
+    },
+    numhl = {
+      [vim.diagnostic.severity.ERROR] = "DiagnosticSignError",
+      [vim.diagnostic.severity.WARN] = "DiagnosticSignWarn",
+      [vim.diagnostic.severity.HINT] = "DiagnosticSignHint",
+      [vim.diagnostic.severity.INFO] = "DiagnosticSignInfo",
+    },
+  },
 })
-
--- Define diagnostic signs
-local signs = { Error = "󰅚 ", Warn = "󰀪 ", Hint = "󰌶 ", Info = " " }
-for type, icon in pairs(signs) do
-  local hl = "DiagnosticSign" .. type
-  vim.fn.sign_define(hl, { text = icon, texthl = hl, numhl = hl })
-end
 
 -- Optional: Show diagnostics in floating window on cursor hold
 vim.api.nvim_create_autocmd("CursorHold", {
@@ -81,7 +123,7 @@ vim.api.nvim_create_autocmd("CursorHold", {
       focusable = false,
       close_events = { "BufLeave", "CursorMoved", "InsertEnter", "FocusLost" },
       border = 'rounded',
-      source = 'always',
+      source = true,
       prefix = ' ',
       scope = 'cursor',
     }

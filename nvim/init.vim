@@ -28,7 +28,7 @@ Plug 'sbdchd/neoformat'
 " Copilot, off by default. Uncomment and :PlugInstall to bring it back.
 " Plug 'github/copilot.vim'
 Plug 'nvim-lua/plenary.nvim'
-Plug 'nvim-telescope/telescope.nvim', { 'branch': '0.1.x' }
+Plug 'nvim-telescope/telescope.nvim'
 Plug 'nvim-treesitter/nvim-treesitter', {'do': ':TSUpdate'}
 
 Plug 'williamboman/mason.nvim'
@@ -101,7 +101,10 @@ set splitbelow
 set splitright
 set winwidth=86 " approx 80 columns plus line numbers and marks sidebar
 set list
-set listchars=trail:•
+set listchars=tab:\ \ ,trail:•
+
+" Go uses real tabs (gofmt); show them 4 wide
+autocmd FileType go setlocal noexpandtab tabstop=4 shiftwidth=4
 
 let g:one_allow_italics = 1 " I love italic for comments
 syntax on
@@ -197,5 +200,13 @@ let g:syntastic_html_checkers=['']
 
 lua << EOF
 require("mason").setup()
+
+-- nvim-treesitter (main branch) doesn't start highlighting on its own.
+-- Start it for any filetype whose parser is installed.
+vim.api.nvim_create_autocmd("FileType", {
+  callback = function(args)
+    pcall(vim.treesitter.start, args.buf)
+  end,
+})
 require('lsp-config')
 EOF
