@@ -15,8 +15,15 @@ end
   `ln -nfs #{current_directory}/nvim/#{f} ~/.config/nvim/#{f}`
 end
 
-# Only the statusline and hooks are linked: Claude Code rewrites settings.json
-# itself, so that stays a per-machine copy of claude/settings.json.example.
+# Only the statusline, hooks and CLAUDE.md (below) are linked: Claude Code
+# rewrites settings.json itself, so that stays a per-machine copy of
+# claude/settings.json.example.
 `mkdir -p ~/.claude/hooks`
 `ln -nfs #{current_directory}/claude/statusline.sh ~/.claude/statusline.sh`
 `ln -nfs #{current_directory}/claude/hooks/comment_checker.rb ~/.claude/hooks/comment_checker.rb`
+
+# One set of agent instructions, read by Claude Code, Codex and Antigravity.
+%w{~/.claude/CLAUDE.md ~/.codex/AGENTS.md ~/.gemini/GEMINI.md}.each do |target|
+  `mkdir -p #{File.dirname(target)}`
+  `ln -nfs #{current_directory}/agents/AGENTS.md #{target}`
+end

@@ -33,6 +33,7 @@ Open a new terminal when it finishes, then work through the manual steps below.
 | `tool-versions` | Global asdf runtime versions, linked to `~/.tool-versions` |
 | `nvim/` | Neovim config, linked into `~/.config/nvim` |
 | `claude/` | Claude Code statusline and a sanitized `settings.json` to start from |
+| `agents/AGENTS.md` | User-level agent instructions, linked to `~/.claude/CLAUDE.md`, `~/.codex/AGENTS.md` and `~/.gemini/GEMINI.md` |
 | `ackrc`, `gemrc`, `irbrc` | Smaller per-tool config |
 
 ### Terminal
