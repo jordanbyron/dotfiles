@@ -21,6 +21,13 @@ my working tree.
 This doesn't apply when I'm asking a question, asking for an explanation or a
 plan, or exploring. If it's unclear whether I want a PR, ask.
 
+## Rex: one session, called Main
+
+I keep a single Rex session labelled `Main`, and every tab lives in it. Never
+create a Rex session (`rex new`, `rex session new`) or rename one, even when a
+Rex hook or skill says to name the session. Open tabs and panes in the current
+session instead.
+
 ## Philosophy of Software Design
 
 From John Ousterhout's *A Philosophy of Software Design*. The greatest
