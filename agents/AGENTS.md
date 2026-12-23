@@ -21,6 +21,40 @@ my working tree.
 This doesn't apply when I'm asking a question, asking for an explanation or a
 plan, or exploring. If it's unclear whether I want a PR, ask.
 
+## UX changes need screenshots in the PR
+
+Any PR that changes what a user sees must show it in the description, so I can
+review it without running the branch. Add the screenshots before you give me
+the link.
+
+- Show before and after at the same size and scroll position, side by side in a
+  table. Capture "before" first, while the old code is still running. Cover
+  every screen and state the change touches. For motion, use a short recording.
+- Look at each image before posting it. Use sample data, never real names,
+  emails, tokens or customer data.
+
+Getting images into a PR, especially in a private repo:
+
+- `gh` can't upload images the way dragging them into the web editor does. Push
+  them to a `screenshots/<branch>` branch and link to that commit. Never commit
+  them to the PR branch, and never put them on a public image host or gist.
+- Embed `https://github.com/OWNER/REPO/raw/FULL_SHA/after.jpg`. Don't use
+  `raw.githubusercontent.com` links: in a private repo they need a token that
+  expires. Don't use local or relative paths, or a branch name in place of the
+  SHA.
+- Build the commit without touching the working tree, with a temporary
+  `GIT_INDEX_FILE`, `git hash-object -w`, `git update-index --cacheinfo`,
+  `git write-tree` and `git commit-tree`. Push it with
+  `git push origin "${SHA}:refs/heads/screenshots/<branch>"`. Keep the braces:
+  zsh mangles `$SHA:refs`.
+- Push the images before editing the description. Then check that the branch is
+  on the remote and every linked file exists at that SHA. A signed-out `curl`
+  of a private image returns 404 even when it works, so check with
+  `gh api "repos/OWNER/REPO/contents/FILE?ref=SHA"`.
+- Private images only load for someone signed in with access, so they look
+  broken in email. Add a plain link to `/tree/FULL_SHA` under the table.
+- Keep the screenshots branch after the merge, or the images can disappear.
+
 ## Rex: one session, called Main
 
 I keep a single Rex session labelled `Main`, and every tab lives in it. Never
