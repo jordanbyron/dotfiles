@@ -12,6 +12,13 @@ my working tree.
   can't pass, say so in the PR description with the output.
 - Exercise the change the way a user would when it can be run, not just the
   tests.
+- Before opening any PR, including for existing work or a small fix, get an
+  adversarial review of the committed branch from a fresh agent, preferably a
+  different model from the author. Pick the reviewer yourself unless I name one.
+  Fix the findings you confirm and have the reviewer check those fixes once.
+- Record the review in the PR description under `## Adversarial review`: the
+  reviewer, the commits reviewed, and each finding with its outcome. If you
+  couldn't get a reviewer, say so there.
 - Commit in reviewable steps with clear messages, push, and open the PR. Its
   description says what changed, why, how you verified it, and anything you
   were unsure about or left out.
