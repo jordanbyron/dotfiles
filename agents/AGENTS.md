@@ -17,7 +17,7 @@ my working tree.
   different model from the author. Pick the reviewer yourself unless I name one.
   Fix the findings you confirm and have the reviewer check those fixes once.
 - Record the review in the PR description under `## Adversarial review`: the
-  reviewer, the commit reviewed, and each finding with its outcome. If you
+  reviewer, the commits reviewed, and each finding with its outcome. If you
   couldn't get a reviewer, say so there.
 - Commit in reviewable steps with clear messages, push, and open the PR. Its
   description says what changed, why, how you verified it, and anything you
