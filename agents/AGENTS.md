@@ -88,8 +88,10 @@ edits, pure diagnosis and explanations.
   knowledge and domain objects that own their behavior. Challenge a proposed
   boundary if it spreads a rule across callers. Proceed without waiting
   unless a product decision is unresolved.
-- Before requesting review, check the actual diff against those decisions.
-  Fix leaks and report the resulting ownership and any remaining tradeoffs.
+- After implementation, check the actual diff against those decisions and
+  fix leaks before review. In the handoff, even for local work, state which
+  object owns each business decision and any remaining tradeoffs. A sentence
+  is enough.
 - Include these obligations and applicable skill names in worker and review
   briefs. Workers should flag boundaries that prevent a sound design.
   The parent checks the integrated diff across assignments.
