@@ -18,7 +18,8 @@ my working tree.
   Fix the findings you confirm and have the reviewer check those fixes once.
 - Record the review in the PR description under `## Adversarial review`: the
   reviewer, the commits reviewed, and each finding with its outcome. If you
-  couldn't get a reviewer, say so there.
+  couldn't get a reviewer, say so there. For design work include the
+  skills applied and the reviewer's separate correctness and design results.
 - Commit in reviewable steps with clear messages, push, and open the PR. Its
   description says what changed, why, how you verified it, and anything you
   were unsure about or left out.
@@ -69,90 +70,41 @@ create a Rex session (`rex new`, `rex session new`) or rename one, even when a
 Rex hook or skill says to name the session. Open tabs and panes in the current
 session instead.
 
-## Philosophy of Software Design
+## Software design during implementation and review
 
-From John Ousterhout's *A Philosophy of Software Design*. The greatest
-limitation in writing software is our ability to understand the systems we
-create, so judge every design decision by one question: does this make the
-system simpler or more complex?
+Decide from the work you encounter, even during a bug fix or a narrowly
+delegated task. Reassess when the scope changes. Skip this for mechanical
+edits, pure diagnosis and explanations.
 
-Complexity shows up as change amplification (a simple change touches many
-places), cognitive load (too much to know) and unknown unknowns (not obvious
-what matters). It comes from dependencies and obscurity, and it accumulates in
-small increments, so sweat the small stuff.
+- Before changing or reviewing responsibilities, interfaces or abstractions,
+  read and apply the philosophy-of-software-design skill.
+- For Rails behavior, business rules, transitions or placement of logic,
+  read and apply both philosophy-of-software-design and domain-modeling.
+  Read the relevant domain docs and decisions. If a skill is unavailable,
+  say so and apply the principles below.
+- Before significant edits, briefly compare two genuinely different designs.
+  Identify who owns each decision, what callers must know and which files
+  would change for a likely new rule. Prefer simple interfaces that hide
+  knowledge and domain objects that own their behavior. Challenge a proposed
+  boundary if it spreads a rule across callers. Proceed without waiting
+  unless a product decision is unresolved.
+- After implementation, check the actual diff against those decisions and
+  fix leaks before review. In the handoff, even for local work, state which
+  object owns each business decision and any remaining tradeoffs. A sentence
+  is enough.
+- Include these obligations and applicable skill names in worker and review
+  briefs. Workers should flag boundaries that prevent a sound design.
+  The parent checks the integrated diff across assignments.
 
-### Challenge designs that smell wrong, even mine
+### Independent review
 
-When I propose a design with red flags (shallow classes, temporal
-decomposition, information leakage), don't just implement it. Name the red
-flags, explain the consequences, and propose something better. If I insist,
-build what I asked for, but push back with reasoning first.
+Give the reviewer the goal and constraints. Withhold the author's design
+rationale until the reviewer has formed an independent judgment. Require
+separate correctness and software design assessments for applicable work.
 
-### Design it twice
-
-Before building any significant module, API or restructuring, compare at least
-two fundamentally different approaches: interface simplicity, implementation
-complexity, how each handles likely future changes. A few sentences is enough.
-
-### Scan for red flags before writing or reviewing code
-
-- **Shallow module.** The interface is nearly as complex as the
-  implementation, or callers carry most of the burden. Many public methods that
-  each do little.
-- **Information leakage.** The same decision (file format, protocol, data
-  structure) is reflected in several modules, so changing it means touching
-  several files.
-- **Temporal decomposition.** Code is organized around the order things happen
-  (read, parse, validate, write) instead of around what knowledge each piece
-  holds. Callers must invoke methods in a set sequence.
-- **Pass-through methods.** A method mostly calls another with a similar
-  signature, adding a layer without adding an abstraction.
-- **Conjoined methods.** You can't understand one method without reading
-  another, because they share implicit state or contracts.
-- **Repetition.** The same nontrivial pattern in several places. Factor it out
-  only if it's genuinely the same concept.
-- **Special-general mixture.** Special-purpose code tangled into a general
-  mechanism.
-- **Vague or hard-to-pick names.** A name that's hard to choose often means the
-  thing itself is poorly designed.
-- **Nonobvious code.** Behavior that a quick read doesn't reveal. Design for
-  ease of reading, not ease of writing.
-
-### Principles to apply
-
-- **Make modules deep.** Small interface, lots of work behind it. If callers
-  must orchestrate several calls in sequence, pull that orchestration inside.
-- **Hide information.** Each module owns decisions other modules don't need.
-  Group code by what it knows, not by when it runs.
-- **Pull complexity downwards.** Absorb unavoidable complexity in the
-  implementation so the interface stays simple. Prefer sensible defaults to
-  configuration parameters.
-- **Define errors out of existence.** Before adding error handling, ask whether
-  the operation can be redefined so the case isn't an error. Prefer idempotent,
-  "ensure X" semantics. When exceptions remain, handle them in one place.
-- **General-purpose modules are deeper.** The simplest interface that covers
-  current needs. Don't build features you don't need, but don't design
-  interfaces that break when they arrive. Fewer, more powerful operations beat
-  many narrow ones.
-- **Different layer, different abstraction.** Adjacent layers with similar
-  interfaces mean the decomposition is wrong.
-- **Better together or better apart?** Combine code that shares information,
-  simplifies interfaces or removes duplication. Separate general from special
-  purpose. Length alone is never a reason to split a method.
-- **Consistency.** Do similar things in similar ways and match existing
-  conventions. "A better idea" isn't enough reason to be inconsistent.
-
-### Think strategically, not tactically
-
-Working code is necessary but not sufficient. Resist the smallest possible fix:
-after your change the system should look as if it had been designed with that
-change in mind. If you're not making the design better, you're probably making
-it worse.
-
-### Use comments as a design tool
-
-Write interface comments before implementing: what it provides, side effects,
-what parameters mean. If the comment is hard to write, fix the design. Comments
-say what the code can't. Interface comments give the what and why from the
-caller's side; implementation comments explain strategy, at a higher level than
-the code.
+Trace a likely rule change through the diff. For misplaced behavior, leaky
+interfaces or duplicated decisions, cite the location, consequence and a
+simpler alternative. No failing runtime example is needed for a design
+finding. If clean, name the boundaries checked and why they hold. Treat
+material design findings like correctness defects, including fixes and
+re-review. Skip cosmetic preferences.
